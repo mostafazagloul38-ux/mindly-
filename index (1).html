@@ -1,0 +1,1553 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0D3B3E" />
+  <meta name="description" content="Mindly - مركز متخصص في التربية الخاصة وتنمية المهارات." />
+  <title>Mindly | نفهم طفلك، ونمشي معاه خطوة خطوة</title>
+  <style>
+    html, body, #root { margin: 0; min-height: 100%; }
+    body { min-height: 100vh; }
+  </style>
+  <script src="https://unpkg.com/@babel/standalone@7.26.10/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useRef, useEffect } from "https://esm.sh/react@18.3.1";
+import { createRoot } from "https://esm.sh/react-dom@18.3.1/client";
+import {
+  Menu, X, Brain, Leaf, Instagram, Youtube, MessageCircle,
+  ShieldCheck, HeartHandshake, Sparkles, Repeat,
+  Users, Phone, User, Baby, FileText, CalendarCheck,
+  ClipboardList, Target, Route, NotebookPen, MapPin, Video, AlertCircle,
+  HelpCircle, Clock, TrendingUp, ChevronDown, ChevronUp, Layers, CheckCircle2,
+  Puzzle, GraduationCap, Mic, Dna, Eye, Activity, Waves, Smile,
+  BarChart3, Hourglass, Stethoscope, Info as InfoIcon, Plus, Share2, Send
+} from "https://esm.sh/lucide-react@0.468.0?external=react";
+
+
+/* ============ Design tokens (from Mindly brand guidelines) ============ */
+const C = {
+  primary: "#0D3B3E",
+  secondary: "#2F6D6E",
+  support: "#B7D6D4",
+  clean: "#F4F6F5",
+  line: "#D9DFE2",
+  text: "#1E2326",
+  accent: "#E2B23C",
+};
+
+const FONT = "'Cairo','Tajawal',sans-serif";
+const EASE = "cubic-bezier(.22,1,.36,1)";
+
+/* رقم الواتساب الرسمي بتاع Mindly (بصيغة دولية بدون + أو أصفار زيادة) */
+const WHATSAPP_NUMBER = "201214957149";
+const waLink = (text) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+
+const VALUES = [
+  { icon: ShieldCheck, title: "دقة علمية", text: "خطط علاج وتأهيل مبنية على أسس علمية موثوقة، من غير تهويل ولا وعود مبالغ فيها." },
+  { icon: HeartHandshake, title: "احترام كامل", text: "بنتعامل مع طفلك بكرامة كاملة، وبنشوف حضرتك شريك أساسي في رحلة العلاج مش مجرد ولي أمر." },
+  { icon: Repeat, title: "متابعة مستمرة", text: "مش استشارة وخلاص؛ متابعة دورية وتواصل قريب لحد ما نوصل للهدف اللي حطيناه على أساس علمي ومنهجي." },
+  { icon: Users, title: "قريبين من الأهل", text: "خطوات عملية وواضحة تقدر تنفذها في البيت مع طفلك، من غير مصطلحات معقّدة." },
+];
+
+const JOURNEY = [
+  { icon: Phone, title: "الاستشارة الأولى", text: "بنسمع لحضرتك على الهاتف أو في المركز، ونفهم حالة الطفل والتحديات اللي بتواجهوكم." },
+  { icon: ClipboardList, title: "المقابلة والتقييم", text: "تقييم شامل لمهارات الطفل ومستواه الحالي، عشان نحدد نقطة البداية الصح." },
+  { icon: Target, title: "تحديد الهدف", text: "بنتفق مع حضرتك على هدف واضح وواقعي للمرحلة الجاية، مش هدف عام غامض." },
+  { icon: Route, title: "خطة علاجية مرنة", text: "خطة بتتعدل حسب استجابة الطفل خطوة بخطوة، مفيش قالب واحد بيتطبق على الكل." },
+  { icon: NotebookPen, title: "تمارين وواجبات للأهل", text: "تمارين بسيطة وواضحة تنفذوها مع طفلكم في البيت بين الجلسات." },
+  { icon: MessageCircle, title: "متابعة على الواتساب", text: "تواصل مباشر معانا لأي استفسار أو تحديث أول بأول، من غير ما تستنوا الموعد الجاي." },
+  { icon: CalendarCheck, title: "متابعة دورية", text: "جلسات متابعة منتظمة لقياس التقدم، وتعديل الخطة لو الطفل محتاج حاجة مختلفة." },
+];
+
+const CONDITIONS = [
+  "اضطراب طيف التوحد", "صعوبات التعلّم", "تأخر النطق والتخاطب",
+  "متلازمات الإعاقة العقلية", "الشلل الدماغي", "اضطرابات السلوك",
+  "تعديل السلوك", "تنمية المهارات",
+];
+
+const DIFFERENCE = [
+  { icon: Layers, title: "خطة فردية لكل طفل", text: "مفيش برنامج موحّد بيتطبق على الكل؛ كل طفل بياخد خطة مبنية على حالته وسرعة استجابته." },
+  { icon: MessageCircle, title: "تواصل مباشر على الواتساب", text: "مش بس في الميعاد؛ حضرتك قادر تتواصل معانا وقت ما تحتاج بين الجلسات." },
+  { icon: TrendingUp, title: "تقييم دوري للتقدم الفعلي", text: "بنقيس تقدّم الطفل الحقيقي، مش بس عدد الجلسات اللي اتعملت." },
+  { icon: HeartHandshake, title: "شراكة حقيقية مع الأهل", text: "واجبات وتمارين بسيطة تنفذوها في البيت، عشان الرحلة تكمل بعد ما الطفل يخرج من الجلسة." },
+];
+
+const FAQS = [
+  {
+    icon: HelpCircle,
+    q: "إزاي أعرف إن طفلي محتاج تقييم؟",
+    a: "فيه علامات بتستاهل إنك تاخد خطوة، على سبيل المثال: الطفل ماعندوش كلمات مفهومة في عمر السنتين ونص، أو مش بيرد لما تناديه بالاسم، أو مش بيعمل تواصل بالعين، أو بيكرر حركات معينة زي هزّ الجسم أو ترتيب الحاجات بشكل ثابت، أو مش بيقدر يلعب أو يتفاعل مع أطفال في سنه، أو مش بينفذ تعليمات بسيطة زي «هات الكوباية». لو لاحظت أي علامة من دي، أفضل خطوة هي حجز استشارة تقييمية بسيطة يحدّد فيها المتخصص هل الطفل محتاج برنامج تدخّل ولا لأ. التقييم المبكر مبيضرش أبدًا، وساعات بيوفّر وقت ومجهود كبير على الطفل وعلى الأسرة كلها.",
+  },
+  {
+    icon: Clock,
+    q: "الاستشارة الأولى بتاخد قد إيه؟",
+    a: "الوقت مفتوح، مفيش وقت محدد بالدقائق أو الساعة. هدفنا إن حضرتك تخرج من الاستشارة الأولى وكل سؤال كان في بالك عن طفلك اتجاوب، من غير استعجال ومن غير ما تحس إن الوقت اتقفل في وشك.",
+  },
+  {
+    icon: MapPin,
+    q: "إيه الفرق بين الجلسة أونلاين والجلسة في المركز؟",
+    a: "استشارة المركز غالبًا بتكون الأفضل، لأن وجود الطفل قدامنا في الاستشارة الأولى بيسمحلنا نلاحظ ونسجّل تفاصيل عن سلوكه وتفاعله صعب نلاحظها أونلاين، وبنبعتلك تقرير فيه ملاحظات مبدئية على الواتساب في نفس يوم الزيارة. أما الاستشارة أونلاين فبتكون كافية جدًا برضو، خصوصًا لو ظروفكم مش سامحة بالحضور.",
+  },
+  {
+    icon: Brain,
+    q: "هل فيه سن معين لازم نبدأ فيه العلاج؟",
+    a: "كل ما كان التدخّل أبكر كل ما كانت النتائج أفضل؛ المرحلة من سنتين لحد ٦ سنين بتُعرف علميًا بـ«نافذة التدخّل المبكر»، لأن مرونة المخ (neuroplasticity) في السنوات الأولى بتكون في أعلى معدلاتها، وده بيخلي الطفل قادر يكتسب مهارات جديدة بسرعة أكبر. لكن ده مش معناه إن التدخّل بعد السن ده مالوش فايدة؛ فيه برامج فعّالة لكل الأعمار حسب الحالة والهدف، والأهم إن البداية تكون بمجرد ما تلاحظ أي علامة.",
+  },
+  {
+    icon: TrendingUp,
+    q: "إزاي هتابعوا تقدم طفلي بعد كل جلسة؟",
+    a: "بمتابعة مستمرة على الواتساب بين الجلسات، بالإضافة لتقارير شهرية توضّح التقدّم اللي حققه الطفل والنقاط اللي هنركّز عليها في المرحلة الجاية.",
+  },
+  {
+    icon: Users,
+    q: "إيه دور الأهل في الخطة؟",
+    a: "دور الأهل كبير جدًا وأساسي، مش دور ثانوي. بنديلكم واجبات ومهام بسيطة تنفذوها مع طفلكم في البيت بين الجلسات، والمهام دي بتتغيّر على حسب حالة كل طفل وعلى حسب تقدّمه، مفيش قالب ثابت بيتكرر مع الكل. حضرتك بند أساسي في الخطة العلاجية، مش مجرد متفرّج على الجلسات، والاستمرارية في تنفيذ المهام دي هي اللي بتفرق فعليًا في سرعة تقدّم طفلك.",
+  },
+];
+
+const INFO_TOPICS = [
+  {
+    icon: Puzzle,
+    title: "اضطراب طيف التوحد",
+    summary: "أشهر اضطرابات النمو العصبي، إزاي تلاحظ علاماته والخطوة الصح لو ظهرت عند طفلك",
+    body: [
+      "اضطراب طيف التوحد هو اضطراب في النمو العصبي بيأثر بشكل أساسي على طريقة الطفل في التواصل والتفاعل الاجتماعي، وبيبدأ يظهر عادة في أول 3 سنين من عمر الطفل. اتسمى «طيف» لأن شدة الأعراض ونوعها بتختلف بشكل كبير من طفل للتاني، فممكن تلاقي طفلين عندهم نفس التشخيص لكن الصورة مختلفة تمامًا بينهم.",
+      "من أشهر العلامات اللي بتستدعي انتباه: تأخر أو غياب التواصل بالعين، عدم الاستجابة للاسم بشكل ثابت، تأخر ملحوظ في الكلام أو غياب الكلام تمامًا رغم تقدّم العمر، تكرار حركات معينة زي هزّ الجسم أو خفقان اليدين، تعلّق شديد بروتين ثابت وانزعاج واضح من أي تغيير فيه، وصعوبة في اللعب التخيّلي أو المشاركة مع أطفال في نفس سنه.",
+      "وجود علامة واحدة مش كافي إنك تحكم بيها؛ التشخيص الفعلي بيحتاج تقييم متخصص شامل يقيس عدة جوانب مع بعض. لكن لو لاحظت أكتر من علامة، وباستمرار، الخطوة الصح إنك متستناش «يمكن يكبر ويتحسّن» وتحجز تقييم مبكر — التقييم مش حكم نهائي، هو بداية الطريق الصح لطفلك.",
+    ],
+    cta: "لاحظت أكتر من علامة عند طفلك؟ محتاج تتطمن بتقييم متخصص.",
+  },
+  {
+    icon: GraduationCap,
+    title: "صعوبات التعلّم",
+    summary: "لما الذكاء طبيعي لكن التحصيل الدراسي صعب — إزاي تفرّق وتتصرف صح",
+    body: [
+      "صعوبات التعلّم هي مجموعة اضطرابات بتأثر على قدرة الطفل إنه يتعلّم مهارة أكاديمية معينة زي القراءة أو الكتابة أو الحساب، رغم إن مستوى ذكائه طبيعي ومفيش مشكلة في حواسه. يعني الطفل بيحاول ويجتهد لكن النتيجة مش بتعكس مجهوده.",
+      "من أشهر أنواعها: عسر القراءة (Dyslexia) وفيه الطفل بيلاقي صعوبة في ربط الحروف بأصواتها أو قراءة الكلمات بطلاقة، عسر الكتابة (Dysgraphia) وفيه صعوبة في تنظيم الخط أو التعبير الكتابي، وعسر الحساب (Dyscalculia) وفيه صعوبة في فهم الأرقام والعمليات الحسابية. غالبًا بتتضح الصعوبات دي أكتر مع بداية المرحلة الدراسية.",
+      "لو الطفل بيبذل مجهود واضح في المذاكرة لكن نتيجته مش بتتناسب مع مجهوده، أو بيرفض المدرسة والواجبات باستمرار، الخطوة الصح إنك تحجز تقييم تربوي متخصص يحدد نوع الصعوبة بالظبط، عشان الخطة العلاجية تتبني صح من الأول.",
+    ],
+    cta: "تقييم مبكر لصعوبات التعلّم بيوفّر على طفلك سنين من الإحباط الدراسي.",
+  },
+  {
+    icon: Mic,
+    title: "تأخر اللغة والكلام",
+    summary: "إمتى تأخر الكلام طبيعي وإمتى يستاهل قلق؟",
+    body: [
+      "تأخر اللغة والكلام معناه إن الطفل مش بيوصل للمهارات اللغوية المتوقعة في سنه، سواء في فهم الكلام (اللغة الاستقبالية) أو في التعبير والنطق (اللغة التعبيرية). ده ممكن يكون مشكلة قائمة بذاتها، أو علامة مصاحبة لحالات تانية زي التوحد أو ضعف السمع.",
+      "بشكل عام: في عمر السنة المفروض الطفل يكون بيقول كلمة أو كلمتين مفهومة، في عمر السنتين المفروض يكون عنده حصيلة كلمات بتكبر وبيقدر يكوّن جملة من كلمتين، وفي عمر الثلاث سنين المفروض يقدر يكوّن جمل قصيرة ويتفاعل في محادثة بسيطة. أي تأخر واضح عن المراحل دي يستاهل وقفة.",
+      "الخطوة الصح مش إنك «تستنى يتكلم لوحده»؛ كل ما كان التدخّل في تأخر الكلام أبكر، كل ما كانت فرصة الطفل يلحق بأقرانه أسرع وأسهل. تقييم النطق والتخاطب بيحدد هل التأخر بسيط ومؤقت ولا محتاج برنامج تدخّل فعلي.",
+    ],
+    cta: "مش لازم تستنى لحد ما يكبر — التقييم المبكر بيوفّر وقت ومجهود.",
+  },
+  {
+    icon: Dna,
+    title: "أشهر متلازمات الإعاقة العقلية",
+    summary: "نظرة مبسّطة على أشهر المتلازمات المرتبطة بالإعاقة الفكرية",
+    body: [
+      "فيه عدد من المتلازمات الوراثية اللي بتكون مرتبطة بدرجة من درجات الإعاقة الفكرية، ومعرفة الأهل بيها بتساعدهم يفهموا احتياجات طفلهم بشكل أوضح ويتعاملوا مع الفريق الطبي والتأهيلي بثقة أكتر.",
+      "متلازمة داون (Down Syndrome): من أشهر المتلازمات الوراثية، وبتنتج عن وجود نسخة زيادة من الكروموسوم 21، وبتترافق عادة مع ملامح وجه مميزة ودرجة من التأخر الذهني بتختلف شدتها من طفل للتاني.",
+      "متلازمة الكروموسوم X الهش (Fragile X Syndrome): سبب وراثي شائع للإعاقة الفكرية، وبتظهر أعراضها أكتر وضوحًا عند الذكور، وممكن تترافق مع سمات من طيف التوحد.",
+      "متلازمة أنجلمان (Angelman Syndrome): متلازمة وراثية نادرة بتتسبب في تأخر نمائي واضح، صعوبة كبيرة في الكلام، ومشية مميزة، مع مزاج مرح بشكل ملحوظ.",
+      "متلازمة برادر-ويلي (Prader-Willi Syndrome): بتترافق مع ضعف عام في العضلات في مرحلة الرضاعة، وشهية مفرطة لاحقًا محتاجة متابعة دقيقة، بالإضافة لدرجة من التأخر الذهني.",
+      "التشخيص الدقيق لأي متلازمة من دي بيحتاج فحوصات وراثية وتقييم طبي متخصص؛ دورنا في مايندلي إننا نكمّل الصورة بجزء التأهيل والتربية الخاصة بعد التشخيص، أو نساعدك توجّه لجهة التشخيص المناسبة لو لسه في البداية.",
+    ],
+    cta: "عندك تشخيص لمتلازمة معينة وعايز برنامج تأهيل؟ تواصل معانا.",
+  },
+  {
+    icon: Eye,
+    title: "التواصل البصري والتواصل غير اللفظي",
+    summary: "قبل ما يتكلم، الطفل بيتواصل بعينه وجسمه — إزاي تقرا الإشارات دي",
+    body: [
+      "التواصل مش بس كلام؛ التواصل البصري (النظر في عين اللي بيكلمه) والتواصل غير اللفظي (الإشارة، تعبيرات الوجه، الإيماء) هما من أول أدوات التواصل اللي بيطورها الطفل، وغالبًا بيسبقوا الكلام نفسه بشهور.",
+      "علامات ضعف التواصل البصري أو غير اللفظي: الطفل نادرًا ما بينظر في عين اللي بيكلمه أو بيلعب معاه، مش بيستخدم الإشارة عشان يطلب حاجة (زي إنه يشاور على اللعبة)، مش بيشارك اهتمامه بحاجة معينة بإنه يشاور عليها للأهل (الانتباه المشترك)، أو مش بيقلّد تعبيرات الوجه والإيماءات البسيطة.",
+      "ضعف واضح في الجانب ده مؤشر مهم بيهتم بيه المتخصصين عند تقييم النمو بشكل عام، مش بس في حالات التوحد. تقدر تلاحظ وتسجّل الأمثلة اللي شفتها في يوميات طفلك، وتاخدها معاك في الاستشارة الأولى — ده بيدّي صورة أدق للمتخصص من أول جلسة.",
+    ],
+    cta: "لاحظت ضعف في تواصل طفلك البصري أو غير اللفظي؟ احكيلنا التفاصيل في استشارة.",
+  },
+  {
+    icon: Activity,
+    title: "فرط الحركة وتشتت الانتباه",
+    summary: "الفرق بين نشاط الطفولة الطبيعي واضطراب فرط الحركة",
+    body: [
+      "اضطراب فرط الحركة وتشتت الانتباه (ADHD) هو اضطراب نمائي بيأثر على قدرة الطفل على التركيز، والتحكم في اندفاعيته، وأحيانًا بيترافق مع نشاط حركي زايد عن المتوقع لسنه.",
+      "من علاماته: صعوبة واضحة في إنهاء نشاط أو لعبة لآخرها، تشتت سريع مع أي مؤثر حواليه، صعوبة في اتباع تعليمات متعددة الخطوات، اندفاعية في الكلام أو الحركة (زي مقاطعة الآخرين أو صعوبة انتظار الدور)، وصعوبة في الجلوس الهادئ لفترة تتناسب مع سنه.",
+      "الفرق الأساسي بين النشاط الطبيعي للأطفال واضطراب فرط الحركة هو الاستمرارية والتأثير: لو الأعراض دي ظاهرة بشكل ثابت في أكتر من مكان (البيت والمدرسة مثلًا) وبتأثر على أداء الطفل وعلاقاته، وقتها تستاهل تقييم متخصص بدل ما تتفسّر إنها «طبيعة الطفل».",
+    ],
+    cta: "مش متأكد لو نشاط طفلك طبيعي ولا محتاج متابعة؟ اسألنا.",
+  },
+  {
+    icon: Waves,
+    title: "التكامل الحسي",
+    summary: "ليه بعض الأطفال بيتضايقوا من صوت أو ملمس معين أكتر من الطبيعي؟",
+    body: [
+      "التكامل الحسي هو قدرة المخ إنه يستقبل وينظّم المعلومات الجاية من الحواس (السمع، اللمس، الحركة، التوازن...) ويحوّلها لاستجابة مناسبة. لما القدرة دي مش شغالة بكفاءة، بيحصل خلل بيُعرف بـ«اضطراب المعالجة الحسية»، وبيكون شائع جدًا عند الأطفال في طيف التوحد لكنه مش قاصر عليهم بس.",
+      "بيظهر بشكلين رئيسيين: حساسية زايدة (الطفل بينزعج بشدة من أصوات عادية، أو رافض ملابس معينة بسبب الملمس، أو بيتضايق من اللمس المفاجئ)، أو حساسية ناقصة (الطفل بيدور على مؤثرات حسية قوية، زي إنه يلف حوله كتير أو يحب الضغط الجسدي الشديد).",
+      "التكامل الحسي مش مزاج ولا «دلع»؛ هو طريقة معالجة فعلية بتحتاج فهم واستراتيجيات مخصوصة، وممكن العلاج الوظيفي يساعد الطفل يتعامل مع المؤثرات دي بشكل أسهل تدريجيًا.",
+    ],
+    cta: "لاحظت رد فعل قوي من طفلك تجاه أصوات أو ملابس معينة؟ ممكن نساعدك تفهم السبب.",
+  },
+  {
+    icon: Smile,
+    title: "الفرق بين الخجل وتأخر التواصل الاجتماعي",
+    summary: "سؤال بيتكرر كتير: طفلي خجول ولا في حاجة تستاهل متابعة؟",
+    body: [
+      "الخجل سمة شخصية طبيعية: الطفل الخجول بيحب يلاحظ الموقف الجديد قبل ما يشارك فيه، لكنه بيتواصل بصريًا، بيرد لما يتكلموا معاه، وبيبتدي يندمج بعد شوية وقت أو لما يطمّن للناس اللي حواليه. مع الوقت، ودمج بسيط، بيتحسّن ويشارك أكتر.",
+      "تأخر التواصل الاجتماعي مختلف: مش بس إحجام مؤقت، لكنه نمط ثابت بيستمر حتى بعد ما الطفل يطمّن ويعرف الناس اللي حواليه كويس. من علاماته: الطفل مش بيبادر باللعب مع أطفال تانيين حتى في بيئة مألوفة، صعوبة حقيقية في فهم مشاعر الآخرين أو الرد عليها، وتفضيل ثابت للّعب لوحده حتى لما تتوفرله فرصة اللعب الجماعي.",
+      "لو مش متأكد الفرق ده بالظبط عند طفلك، متقلقش من التشخيص الذاتي؛ احكيلنا الملاحظات اللي عندك في استشارة، وهنقدر نساعدك تفهم الصورة بشكل أوضح.",
+    ],
+    cta: "مش متأكد لو طفلك خجول بس ولا محتاج متابعة؟ استشارة قصيرة هتوضحلك.",
+  },
+  {
+    icon: BarChart3,
+    title: "مؤشرات النمو الطبيعي حسب العمر",
+    summary: "دليل سريع يساعدك تقارن مهارات طفلك بمراحل النمو المتوقعة",
+    body: [
+      "كل طفل بيمشي بسرعته الخاصة، لكن فيه مؤشرات عامة بتساعد الأهل يعرفوا هل النمو ماشي في مساره الطبيعي ولا محتاج وقفة ومتابعة. الجدول ده تقريبي وعام، ومش بديل عن تقييم متخصص.",
+    ],
+    milestones: [
+      { age: "٦ شهور", text: "بيبتسم استجابة لوجه مألوف، بيتابع بعينه الأشياء المتحركة، بيمسك حاجات بيديه." },
+      { age: "١٢ شهر", text: "بيستجيب لاسمه، بيقول كلمة أو اتنين مفهومة، بيقف بمساعدة، بيشاور بإصبعه على حاجات." },
+      { age: "١٨ شهر", text: "عنده حصيلة كلمات بسيطة بتكبر، بيمشي لوحده، بيقلّد أفعال بسيطة للكبار." },
+      { age: "سنتين", text: "بيكوّن جملة من كلمتين، بيلعب لعب تخيّلي بسيط (زي إطعام دمية)، بيجري ويصعد سلالم بمساعدة." },
+      { age: "٣ سنين", text: "بيكوّن جمل قصيرة، بيتفاعل في لعب جماعي بسيط مع أطفال تانيين، بيفهم تعليمات من خطوتين." },
+      { age: "٤-٥ سنين", text: "بيحكي قصة بسيطة بترتيب منطقي، بيشارك في اللعب الجماعي بقواعد، بيعبّر عن مشاعره بالكلام." },
+    ],
+    cta: "لاحظت إن طفلك متأخر عن مرحلة عمره؟ خد رأي متخصص بدل القلق لوحدك.",
+  },
+  {
+    icon: Hourglass,
+    title: "التدخل المبكر: ليه التوقيت مهم؟",
+    summary: "السبب العلمي وراء نصيحة «متستناش» في أي تأخر نمائي",
+    body: [
+      "مخ الطفل في السنوات الأولى من عمره (خصوصًا من الولادة لحد ٦ سنين) بيكون في أعلى درجات مرونته، وهي خاصية علمية معروفة باسم مرونة المخ العصبية (Neuroplasticity)، يعني قدرة المخ على تكوين وصلات عصبية جديدة بسرعة استجابة للتدريب والتحفيز.",
+      "المرونة دي بتقل تدريجيًا مع تقدّم العمر، مش لأن التطور بيقف، لكن لأن اكتساب مهارات جديدة بيحتاج مجهود ووقت أكبر بعد المرحلة دي. عشان كده التدخّل المبكر بيدي نتايج أسرع وأثبت من نفس البرنامج لو اتأخر بدأه لسنين.",
+      "التدخّل المبكر مش معناه استعجال أو ضغط على الطفل؛ هو ببساطة استغلال الفترة اللي المخ فيها أكتر استعداد للتعلّم، عشان كل خطوة الطفل ياخدها تبقى أسهل وأسرع.",
+    ],
+    cta: "كل يوم بيفرق — احجز تقييم مبكر لطفلك دلوقتي.",
+  },
+  {
+    icon: Stethoscope,
+    title: "الفرق بين التقييم والتشخيص",
+    summary: "سؤال مهم قبل ما تبدأ: التقييم عندنا مش تشخيص طبي نهائي",
+    body: [
+      "التقييم عند مايندلي هو خطوة تربوية وتأهيلية: بنلاحظ ونسجّل مهارات الطفل الحالية في التواصل واللغة والسلوك، عشان نبني خطة تدخّل مناسبة لمستواه ونحدد نقطة البداية الصح.",
+      "التشخيص الطبي مختلف: بيتم من جهة طبية متخصصة (طبيب نفسي أطفال أو أعصاب أطفال)، وبيعتمد على معايير طبية دقيقة وأحيانًا فحوصات إضافية، وبيديك اسم الحالة بشكل رسمي (زي توحد، أو فرط حركة، أو متلازمة معينة).",
+      "التقييم والتشخيص بيكمّلوا بعض ومش بديل عن بعض: ممكن تيجي لينا بتقييم الأول عشان نساعدك تفهم الصورة وتقرر الخطوة الجاية، أو تيجي بتشخيص جاهز من جهة طبية ونبني عليه خطة التأهيل مباشرة.",
+    ],
+    cta: "مش عارف تبدأ بتقييم ولا تشخيص؟ احكيلنا حالتك ونوجّهك صح.",
+  },
+];
+
+/* ============ Scroll reveal ============ */
+/* One consistent, quiet reveal pattern used everywhere: elements fade and
+   ease up into place the moment they enter the viewport. Staggered by index
+   for card grids so groups feel symmetrical rather than mechanical. */
+function Reveal({ children, delay = 0, y = 22, style }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setVisible(true);
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        // toggle both ways: fades in on entry, fades out on exit,
+        // so the effect replays whether you scroll down or back up
+        setVisible(entry.isIntersecting);
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? "translateY(0)" : `translateY(${y}px)`,
+        transition: `opacity .8s ${EASE} ${delay}ms, transform .8s ${EASE} ${delay}ms`,
+        willChange: "opacity, transform",
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+/* ============ Scroll progress bar ============ */
+/* Thin bar pinned to the very top of the viewport that fills up as the
+   visitor scrolls down the current page — most useful on the long "معلومات
+   هتفيدك" page. */
+function ScrollProgress() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <div style={{ position: "fixed", top: 0, insetInline: 0, height: 3, zIndex: 70, background: "rgba(255,255,255,.08)" }}>
+      <div style={{ height: "100%", width: `${progress}%`, background: C.accent, transition: `width .12s linear` }} />
+    </div>
+  );
+}
+
+/* ============ Back to top ============ */
+function BackToTop() {
+  const [show, setShow] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 480);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="ارجع لفوق"
+      className="mindly-float"
+      style={{
+        position: "fixed", bottom: 22, right: 22, zIndex: 60,
+        width: 46, height: 46, borderRadius: "50%", background: C.primary,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        border: `1px solid ${C.secondary}`, cursor: "pointer",
+        boxShadow: "0 8px 20px rgba(0,0,0,.22)",
+        opacity: show ? 1 : 0,
+        transform: show ? "translateY(0) scale(1)" : "translateY(14px) scale(.85)",
+        pointerEvents: show ? "auto" : "none",
+        transition: `opacity .35s ${EASE}, transform .35s ${EASE}, box-shadow .35s ${EASE}`,
+      }}
+    >
+      <ChevronUp size={20} color="#fff" />
+    </button>
+  );
+}
+
+/* ============ Skeleton loading ============ */
+/* A single reusable shimmering placeholder block, and a couple of page
+   layouts built from it. Shown briefly while a page "loads" so a switch
+   between sections never feels like a blank flash. */
+function SkeletonBox({ w = "100%", h = 14, r = 6, style }) {
+  return <div className="mindly-skeleton" style={{ width: w, height: h, borderRadius: r, ...style }} />;
+}
+
+function PageSkeleton({ variant = "default" }) {
+  if (variant === "booking") {
+    return (
+      <div style={{ padding: "80px 24px", maxWidth: 560, margin: "0 auto" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginBottom: 34 }}>
+          <SkeletonBox h={28} w="55%" />
+          <SkeletonBox h={14} w="75%" />
+        </div>
+        <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 32, display: "flex", flexDirection: "column", gap: 18 }}>
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <SkeletonBox h={11} w="30%" />
+              <SkeletonBox h={42} />
+            </div>
+          ))}
+          <SkeletonBox h={48} r={9} style={{ marginTop: 6 }} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div style={{ padding: "80px 24px", maxWidth: 1120, margin: "0 auto" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginBottom: 44 }}>
+        <SkeletonBox h={30} w="45%" />
+        <SkeletonBox h={14} w="60%" />
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 22 }}>
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 26, display: "flex", flexDirection: "column", gap: 12 }}>
+            <SkeletonBox h={44} w={44} r={10} />
+            <SkeletonBox h={16} w="70%" />
+            <SkeletonBox h={12} />
+            <SkeletonBox h={12} w="85%" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ============ Shared bits ============ */
+function Logo({ light = true, size = 28 }) {
+  const color = light ? "#F4F6F5" : C.primary;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: FONT }}>
+      <div style={{
+        width: size, height: size, borderRadius: "50%",
+        border: `1.5px solid ${color}`, display: "flex",
+        alignItems: "center", justifyContent: "center", position: "relative", flexShrink: 0
+      }}>
+        <Brain size={size * 0.55} color={color} strokeWidth={1.6} />
+        <Leaf size={size * 0.4} color={C.accent} fill={C.accent}
+          style={{ position: "absolute", bottom: -3, left: -4, transform: "rotate(-15deg)" }} />
+      </div>
+      <span style={{ fontWeight: 800, fontSize: size * 0.62, color, letterSpacing: 0.3 }}>Mindly</span>
+    </div>
+  );
+}
+
+function Eyebrow() {
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, marginBottom: 26 }}>
+      <div style={{ width: 26, height: 1, background: C.accent, opacity: .6 }} />
+      <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 13, color: C.accent, letterSpacing: 1 }}>
+        SP — Mustafa Zaghloul
+      </span>
+      <div style={{ width: 26, height: 1, background: C.accent, opacity: .6 }} />
+    </div>
+  );
+}
+
+function Tag({ children, tone = "dark" }) {
+  const styles = tone === "dark"
+    ? { background: "rgba(226,178,60,.12)", color: C.accent, border: `1px solid rgba(226,178,60,.35)` }
+    : { background: C.support, color: C.primary };
+  return (
+    <span style={{
+      ...styles, fontSize: 11.5, fontWeight: 700, padding: "3px 10px",
+      borderRadius: 20, display: "inline-block"
+    }}>{children}</span>
+  );
+}
+
+function FAQItem({ q, a, icon: Icon }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, overflow: "hidden", transition: `border-color .3s ${EASE}` }}>
+      <button
+        onClick={() => setOpen(!open)}
+        style={{
+          width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12,
+          padding: "16px 18px", background: "none", border: "none", cursor: "pointer", textAlign: "right"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ width: 34, height: 34, borderRadius: 8, background: C.support, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            <Icon size={16} color={C.primary} />
+          </div>
+          <span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 14, color: C.primary }}>{q}</span>
+        </div>
+        <ChevronDown size={18} color={C.secondary} style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)", transition: `transform .4s ${EASE}`, flexShrink: 0 }} />
+      </button>
+      <div style={{ maxHeight: open ? 320 : 0, opacity: open ? 1 : 0, transition: `max-height .45s ${EASE}, opacity .35s ${EASE}`, overflow: "hidden" }}>
+        <p style={{ fontFamily: FONT, fontSize: 13, color: "#5b6a6b", lineHeight: 1.9, margin: 0, padding: "0 18px 18px 62px" }}>{a}</p>
+      </div>
+    </div>
+  );
+}
+
+function InfoCard({ topic, setPage }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{
+      background: "#fff", border: `1px solid ${open ? C.secondary : C.line}`, borderRadius: 14, overflow: "hidden",
+      boxShadow: open ? "0 10px 24px rgba(13,59,62,.08)" : "none",
+      transition: `box-shadow .35s ${EASE}, border-color .35s ${EASE}`
+    }}>
+      <button
+        onClick={() => setOpen(!open)}
+        style={{
+          width: "100%", textAlign: "right", background: open ? C.clean : "#fff", border: "none", cursor: "pointer",
+          padding: 22, display: "flex", flexDirection: "column", gap: 10, transition: `background .35s ${EASE}`
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ width: 44, height: 44, borderRadius: 10, background: C.support, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+              <topic.icon size={20} color={C.primary} />
+            </div>
+            <h3 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 15, color: C.primary, margin: 0, textAlign: "right" }}>{topic.title}</h3>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+            <span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 11, color: C.secondary, whiteSpace: "nowrap" }}>{open ? "إخفاء" : "اضغط للقراءة"}</span>
+            <div style={{
+              width: 26, height: 26, borderRadius: "50%", background: open ? C.primary : C.support,
+              display: "flex", alignItems: "center", justifyContent: "center",
+              transform: open ? "rotate(135deg)" : "rotate(0deg)", transition: `transform .4s ${EASE}, background .35s ${EASE}`
+            }}>
+              <Plus size={14} color={open ? "#fff" : C.primary} />
+            </div>
+          </div>
+        </div>
+        <p style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", margin: 0, textAlign: "right", lineHeight: 1.7 }}>{topic.summary}</p>
+      </button>
+
+      <div style={{ maxHeight: open ? 2400 : 0, opacity: open ? 1 : 0, transition: `max-height .5s ${EASE}, opacity .4s ${EASE}`, overflow: "hidden" }}>
+        <div style={{ padding: "4px 22px 26px" }}>
+          {topic.body.map((p, i) => (
+            <p key={i} style={{ fontFamily: FONT, fontSize: 13, color: "#465051", lineHeight: 1.95, margin: "0 0 12px" }}>{p}</p>
+          ))}
+          {topic.milestones && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, margin: "6px 0 16px" }}>
+              {topic.milestones.map((m, i) => (
+                <div key={i} style={{ display: "flex", gap: 10, background: C.clean, border: `1px solid ${C.line}`, borderRadius: 8, padding: "10px 12px" }}>
+                  <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 12.5, color: C.primary, whiteSpace: "nowrap" }}>{m.age}</span>
+                  <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", lineHeight: 1.8 }}>{m.text}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div style={{
+            background: C.support, borderRadius: 10, padding: "14px 16px",
+            display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginTop: 6
+          }}>
+            <span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 12.5, color: C.primary }}>{topic.cta}</span>
+            <button
+              onClick={(e) => { e.stopPropagation(); setPage("booking"); }}
+              className="mindly-btn"
+              style={{ background: C.primary, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 12.5, padding: "9px 16px", borderRadius: 7, border: "none", cursor: "pointer", whiteSpace: "nowrap" }}
+            >احجز استشارة</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WhatsAppFloat({ setPage }) {
+  return (
+    <button
+      onClick={() => setPage("booking")}
+      className="mindly-float"
+      style={{
+        position: "fixed", bottom: 22, left: 22, zIndex: 60,
+        width: 54, height: 54, borderRadius: "50%", background: "#25D366",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        boxShadow: "0 8px 24px rgba(0,0,0,.25)", border: "none", cursor: "pointer",
+        transition: `transform .35s ${EASE}, box-shadow .35s ${EASE}`
+      }}
+      aria-label="احجز استشارة"
+    >
+      <MessageCircle size={26} color="#fff" />
+    </button>
+  );
+}
+
+/* ============ Share button ============ */
+/* Tries the native share sheet first (best on mobile — lets the visitor pick
+   WhatsApp, Messenger, etc). Falls back to copying the link, and if even
+   that's blocked, falls back to opening a WhatsApp share directly. */
+function ShareButton({ variant = "light" }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    const url = typeof window !== "undefined" ? window.location.href : "";
+    const text = "شوف موقع Mindly لخدمات التربية الخاصة وتنمية المهارات";
+
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: "Mindly", text, url });
+        return;
+      } catch (e) {
+        return; // visitor cancelled the native share sheet
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch (e) {
+      window.open(waLink(`${text} ${url}`), "_blank");
+    }
+  };
+
+  const dark = variant === "dark";
+  return (
+    <button
+      onClick={handleShare}
+      className="mindly-btn"
+      style={{
+        display: "inline-flex", alignItems: "center", gap: 8,
+        background: dark ? C.primary : "transparent",
+        color: dark ? "#fff" : C.support,
+        border: `1px solid ${dark ? C.primary : C.secondary}`,
+        fontFamily: FONT, fontWeight: 700, fontSize: 13,
+        padding: "9px 16px", borderRadius: 8, cursor: "pointer"
+      }}
+    >
+      <Share2 size={15} />
+      {copied ? "تم نسخ الرابط!" : "شارك الموقع"}
+    </button>
+  );
+}
+
+/* ============ Newsletter / WhatsApp broadcast signup ============ */
+function Newsletter() {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+
+  const fieldStyle = {
+    fontFamily: FONT, fontSize: 13.5, padding: "11px 14px", borderRadius: 8,
+    border: "1px solid rgba(183,214,212,.35)", background: "rgba(255,255,255,.06)",
+    color: "#fff", outline: "none", minWidth: 200, flex: "1 1 200px",
+    transition: `border-color .25s ${EASE}, background .25s ${EASE}`
+  };
+
+  const subscribe = () => {
+    if (!phone.trim()) {
+      setError("محتاجين رقم الواتساب عشان نضمك للقائمة.");
+      setDone(false);
+      return;
+    }
+    setError("");
+    const msg = `أهلاً Mindly، عايز أنضم لقائمة النصايح والمعلومات التربوية.\nالاسم: ${name.trim() || "-"}\nرقم الواتساب: ${phone.trim()}`;
+    window.open(waLink(msg), "_blank");
+    setDone(true);
+  };
+
+  return (
+    <section style={{ background: C.primary, padding: "64px 24px" }}>
+      <Reveal>
+        <div style={{ maxWidth: 640, margin: "0 auto", textAlign: "center" }}>
+          <Tag>ابقى قريّب مننا</Tag>
+          <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 24, color: "#fff", margin: "14px 0 10px" }}>
+            عايز نصايح ومعلومات تربوية على طول؟
+          </h2>
+          <p style={{ fontFamily: FONT, fontSize: 13.5, color: C.support, lineHeight: 1.9, margin: "0 auto 26px", maxWidth: 480 }}>
+            سجّل اسمك ورقمك، وهنبعتلك بين كل فترة نصايح ومعلومات تساعدك مع طفلك على واتساب — من غير إزعاج ومن غير التزام.
+          </p>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+            <input
+              style={fieldStyle}
+              placeholder="اسمك (اختياري)"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <input
+              style={fieldStyle}
+              placeholder="رقم الواتساب"
+              value={phone}
+              onChange={(e) => { setPhone(e.target.value); setDone(false); }}
+            />
+            <button onClick={subscribe} className="mindly-btn" style={{
+              display: "inline-flex", alignItems: "center", gap: 8,
+              background: C.accent, color: C.primary, fontFamily: FONT, fontWeight: 800, fontSize: 13.5,
+              padding: "11px 22px", borderRadius: 8, border: "none", cursor: "pointer", whiteSpace: "nowrap"
+            }}>
+              <Send size={15} /> سجّلني
+            </button>
+          </div>
+
+          <div style={{
+            maxHeight: error ? 60 : 0, opacity: error ? 1 : 0, overflow: "hidden",
+            transition: `max-height .35s ${EASE}, opacity .3s ${EASE}`, marginTop: error ? 14 : 0
+          }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(253,236,234,.12)", border: "1px solid rgba(243,194,188,.4)", borderRadius: 8, padding: "9px 14px" }}>
+              <AlertCircle size={15} color="#f3c2bc" />
+              <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#f3c2bc" }}>{error}</span>
+            </div>
+          </div>
+
+          <div style={{
+            maxHeight: done ? 60 : 0, opacity: done ? 1 : 0, overflow: "hidden",
+            transition: `max-height .4s ${EASE}, opacity .35s ${EASE}`, marginTop: done ? 14 : 0
+          }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: "rgba(232,247,238,.1)", border: "1px solid rgba(183,228,199,.4)", borderRadius: 8, padding: "9px 14px" }}>
+              <CheckCircle2 size={15} color="#b7e4c7" />
+              <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#b7e4c7" }}>تمام! كمّل الإرسال من واتساب وهتوصلك النصايح أول بأول.</span>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+/* ============ Nav ============ */
+function Nav({ page, setPage }) {
+  const [open, setOpen] = useState(false);
+  const links = [
+    { id: "home", label: "الرئيسية" },
+    { id: "about", label: "عن مايندلي" },
+    { id: "info", label: "معلومات هتفيدك" },
+    { id: "quiz", label: "تقييم سريع" },
+    { id: "booking", label: "حجز استشارة" },
+  ];
+  return (
+    <header style={{ background: C.primary, position: "sticky", top: 0, zIndex: 50, borderBottom: "1px solid rgba(255,255,255,.08)" }}>
+      <div style={{ maxWidth: 1120, margin: "0 auto", padding: "14px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <button onClick={() => setPage("home")} style={{ background: "none", border: "none", cursor: "pointer", padding: 0 }}>
+          <Logo />
+        </button>
+
+        <nav style={{ display: "flex", alignItems: "center", gap: 28 }} className="hidden md:flex">
+          {links.map(l => (
+            l.id === "booking" ? (
+              <button key={l.id} onClick={() => setPage(l.id)} className="mindly-btn" style={{
+                background: C.accent, color: C.primary, fontFamily: FONT, fontWeight: 800,
+                fontSize: 13.5, padding: "9px 18px", borderRadius: 8, border: "none", cursor: "pointer"
+              }}>{l.label}</button>
+            ) : (
+              <button key={l.id} onClick={() => setPage(l.id)}
+                style={{
+                  background: "none", border: "none", cursor: "pointer", fontFamily: FONT,
+                  fontSize: 14.5, fontWeight: 600,
+                  color: page === l.id ? C.accent : C.support,
+                  borderBottom: page === l.id ? `2px solid ${C.accent}` : "2px solid transparent",
+                  paddingBottom: 4, transition: `color .3s ${EASE}, border-color .3s ${EASE}`
+                }}>{l.label}</button>
+            )
+          ))}
+        </nav>
+
+        <button className="md:hidden" onClick={() => setOpen(!open)} style={{ background: "none", border: "none", color: "#fff" }}>
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      <div
+        className="md:hidden"
+        style={{
+          maxHeight: open ? 260 : 0, opacity: open ? 1 : 0, overflow: "hidden",
+          transition: `max-height .4s ${EASE}, opacity .3s ${EASE}`,
+          padding: open ? "0 24px 18px" : "0 24px",
+          display: "flex", flexDirection: "column", gap: 14
+        }}
+      >
+        {links.map(l => (
+          <button key={l.id} onClick={() => { setPage(l.id); setOpen(false); }}
+            style={{ background: "none", border: "none", textAlign: "right", fontFamily: FONT, fontWeight: l.id === "booking" ? 800 : 700, fontSize: 15, color: page === l.id || l.id === "booking" ? C.accent : C.support }}>
+            {l.label}
+          </button>
+        ))}
+      </div>
+    </header>
+  );
+}
+
+/* ============ Footer ============ */
+function Footer({ setPage }) {
+  return (
+    <footer style={{ background: C.primary, borderTop: "1px solid rgba(255,255,255,.08)" }}>
+      <div style={{ maxWidth: 1120, margin: "0 auto", padding: "40px 24px 28px", display: "flex", flexWrap: "wrap", gap: 32, justifyContent: "space-between" }}>
+        <div style={{ maxWidth: 300 }}>
+          <Logo />
+          <p style={{ color: C.support, fontFamily: FONT, fontSize: 13, lineHeight: 1.8, marginTop: 12 }}>
+            مركز متخصص في التربية الخاصة والإعاقات الفكرية والحسية (توحد - صعوبات تعلم - تنمية مهارات - تخاطب - متلازمات الإعاقة العقلية - تعديل السلوك) — بيسانده الأهل خطوة بخطوة لحد الوصول للهدف.
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: 60, flexWrap: "wrap" }}>
+          <div>
+            <div style={{ color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 13.5, marginBottom: 12 }}>الموقع</div>
+            {[["الرئيسية","home"],["عن مايندلي","about"],["معلومات هتفيدك","info"],["تقييم سريع","quiz"],["احجز استشارة","booking"]].map(([label,id]) => (
+              <button key={id} onClick={() => setPage(id)} style={{ display: "block", background: "none", border: "none", cursor: "pointer", color: C.support, fontFamily: FONT, fontSize: 13, marginBottom: 8, textAlign: "right" }}>{label}</button>
+            ))}
+          </div>
+          <div>
+            <div style={{ color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 13.5, marginBottom: 12 }}>تابعنا</div>
+            <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
+              <a href={waLink("أهلاً Mindly!")} target="_blank" rel="noreferrer" className="mindly-icon" style={{ width: 34, height: 34, borderRadius: "50%", border: `1px solid ${C.secondary}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <MessageCircle size={16} color={C.support} />
+              </a>
+              {[Instagram, Youtube].map((Icon, i) => (
+                <a key={i} href="#" className="mindly-icon" style={{ width: 34, height: 34, borderRadius: "50%", border: `1px solid ${C.secondary}`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Icon size={16} color={C.support} />
+                </a>
+              ))}
+            </div>
+            <ShareButton />
+          </div>
+        </div>
+      </div>
+      <div style={{ borderTop: "1px solid rgba(255,255,255,.08)", textAlign: "center", padding: "16px 24px", color: "#7fa3a4", fontFamily: FONT, fontSize: 11.5, fontWeight: 600 }}>
+        © 2026 Mindly — Understanding Every Mind · SP — Mustafa Zaghloul
+      </div>
+    </footer>
+  );
+}
+
+/* ============ Home ============ */
+function Home({ setPage }) {
+  return (
+    <>
+      <section style={{
+        background: `radial-gradient(circle at 82% 15%, rgba(226,178,60,.16), transparent 45%), linear-gradient(180deg, ${C.primary}, #0a2f31)`,
+        padding: "80px 24px 90px", position: "relative", overflow: "hidden"
+      }}>
+        <div style={{ maxWidth: 780, margin: "0 auto", textAlign: "center" }}>
+
+          <Eyebrow />
+
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 30 }}>
+            <Logo size={40} />
+          </div>
+
+          <h1 style={{ fontFamily: FONT, fontWeight: 800, fontSize: "clamp(30px,5vw,48px)", color: "#fff", lineHeight: 1.35, margin: 0 }}>
+            نفهم طفلك، ونمشي معاه خطوة خطوة
+          </h1>
+          <p style={{ fontFamily: FONT, color: C.support, fontSize: 16.5, lineHeight: 1.9, marginTop: 22, fontWeight: 500 }}>
+            Mindly مركز متخصص في التربية الخاصة والإعاقات الفكرية والحسية (توحد - صعوبات تعلم - تنمية مهارات - تخاطب - متلازمات الإعاقة العقلية - تعديل السلوك)، بنقف جنب الأهل من أول استشارة لحد ما الطفل يوصل لهدفه.
+          </p>
+          <div style={{ display: "flex", gap: 14, justifyContent: "center", marginTop: 34, flexWrap: "wrap" }}>
+            <button onClick={() => setPage("booking")} className="mindly-btn" style={{
+              background: C.accent, color: C.primary, fontFamily: FONT, fontWeight: 800, fontSize: 14.5,
+              padding: "13px 26px", borderRadius: 9, border: "none", cursor: "pointer"
+            }}>ابدأ رحلة التقدم</button>
+            <button onClick={() => setPage("about")} className="mindly-btn" style={{
+              background: "transparent", color: "#fff", fontFamily: FONT, fontWeight: 700, fontSize: 14.5,
+              padding: "13px 26px", borderRadius: 9, border: `1px solid ${C.secondary}`, cursor: "pointer"
+            }}>تعرّف على مايندلي</button>
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: "#fff", padding: "46px 24px" }}>
+        <Reveal>
+          <div style={{
+            maxWidth: 820, margin: "0 auto", background: C.clean, border: `1px solid ${C.line}`, borderRadius: 16,
+            padding: "26px 30px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 18
+          }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <div style={{ width: 46, height: 46, borderRadius: 12, background: C.support, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <ClipboardList size={21} color={C.primary} />
+              </div>
+              <div>
+                <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 15, color: C.primary }}>مش متأكد لو طفلك محتاج تقييم؟</div>
+                <div style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", marginTop: 4 }}>جرّب الاختبار الذاتي السريع — أقل من دقيقتين</div>
+              </div>
+            </div>
+            <button onClick={() => setPage("quiz")} className="mindly-btn" style={{
+              background: C.primary, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 13.5,
+              padding: "12px 22px", borderRadius: 8, border: "none", cursor: "pointer", whiteSpace: "nowrap",
+              display: "flex", alignItems: "center", gap: 8
+            }}>
+              <Clock size={15} /> ابدأ الاختبار
+            </button>
+          </div>
+        </Reveal>
+      </section>
+
+      <section style={{ background: C.clean, padding: "80px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 46 }}>
+              <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 28, color: C.primary, margin: 0 }}>ليه الأهالي بيختاروا Mindly؟</h2>
+              <p style={{ fontFamily: FONT, color: "#5b6a6b", fontSize: 14.5, marginTop: 10 }}>أربعة مبادئ ثابتة وراء كل خطوة بنمشيها مع طفلك</p>
+            </div>
+          </Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 22 }}>
+            {VALUES.map((v, i) => (
+              <Reveal key={i} delay={i * 90}>
+                <div className="mindly-card" style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 26, height: "100%" }}>
+                  <div style={{ width: 44, height: 44, borderRadius: 10, background: C.support, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 16 }}>
+                    <v.icon size={21} color={C.primary} />
+                  </div>
+                  <h3 style={{ fontFamily: FONT, fontWeight: 700, fontSize: 15.5, color: C.primary, margin: "0 0 8px" }}>{v.title}</h3>
+                  <p style={{ fontFamily: FONT, fontSize: 13, color: "#5b6a6b", lineHeight: 1.8, margin: 0 }}>{v.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: "#fff", padding: "80px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 46 }}>
+              <Tag>خطوة بخطوة</Tag>
+              <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 28, color: C.primary, margin: "14px 0 0" }}>إيه اللي بيحصل لما تبدأ رحلة التقدم معانا؟</h2>
+              <p style={{ fontFamily: FONT, color: "#5b6a6b", fontSize: 14.5, marginTop: 10, maxWidth: 560, marginInline: "auto" }}>
+                من أول مكالمة لحد ما الطفل يوصل لهدفه، بنكون معاكم في كل خطوة
+              </p>
+            </div>
+          </Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 20 }}>
+            {JOURNEY.map((s, i) => (
+              <Reveal key={i} delay={i * 70}>
+                <div className="mindly-card" style={{ background: C.clean, border: `1px solid ${C.line}`, borderRadius: 12, padding: 24, height: "100%" }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 9, background: C.primary, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+                    <s.icon size={18} color={C.accent} />
+                  </div>
+                  <h3 style={{ fontFamily: FONT, fontWeight: 700, fontSize: 14.5, color: C.primary, margin: "0 0 6px" }}>{s.title}</h3>
+                  <p style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", lineHeight: 1.8, margin: 0 }}>{s.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: C.clean, padding: "80px 24px" }}>
+        <div style={{ maxWidth: 760, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 40 }}>
+              <Tag>أسئلة شائعة</Tag>
+              <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 28, color: C.primary, margin: "14px 0 0" }}>أسئلة بتدور في بال أي أهل</h2>
+            </div>
+          </Reveal>
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {FAQS.map((f, i) => (
+              <Reveal key={i} delay={i * 60} y={16}>
+                <FAQItem q={f.q} a={f.a} icon={f.icon} />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: C.primary, padding: "64px 24px" }}>
+        <Reveal>
+          <div style={{ maxWidth: 720, margin: "0 auto", textAlign: "center" }}>
+            <p style={{ fontFamily: FONT, fontWeight: 700, fontSize: "clamp(20px,3vw,28px)", color: "#fff", lineHeight: 1.7, margin: 0 }}>
+              "خطوة صغيرة النهارده، <span style={{ color: C.accent }}>فرق كبير</span> في رحلة طفلك"
+            </p>
+            <p style={{ fontFamily: FONT, color: C.support, fontSize: 13, marginTop: 14, fontWeight: 600 }}>— Mindly</p>
+          </div>
+        </Reveal>
+      </section>
+
+      <Newsletter />
+
+      <section style={{ background: "#fff", padding: "64px 24px" }}>
+        <Reveal>
+          <div style={{
+            maxWidth: 820, margin: "0 auto", background: C.clean, border: `1px solid ${C.line}`, borderRadius: 16,
+            padding: "34px 30px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 18
+          }}>
+            <div>
+              <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 15, color: C.primary }}>جاهز تبدأ الخطوة الأولى؟</div>
+              <div style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", marginTop: 4 }}>احجز استشارتك الأولى معانا دلوقتي</div>
+            </div>
+            <button onClick={() => setPage("booking")} className="mindly-btn" style={{
+              background: C.primary, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 13.5,
+              padding: "12px 24px", borderRadius: 8, border: "none", cursor: "pointer", whiteSpace: "nowrap"
+            }}>احجز استشارة</button>
+          </div>
+        </Reveal>
+      </section>
+    </>
+  );
+}
+
+/* ============ About page ============ */
+function About() {
+  return (
+    <>
+      <section style={{ background: C.primary, padding: "76px 24px 60px", textAlign: "center" }}>
+        <Eyebrow />
+        <Logo size={40} />
+        <h1 style={{ fontFamily: FONT, fontWeight: 800, fontSize: "clamp(26px,4vw,38px)", color: "#fff", marginTop: 26 }}>
+          Understanding Every Mind
+        </h1>
+        <p style={{ fontFamily: FONT, color: C.support, fontSize: 15, maxWidth: 560, margin: "14px auto 0", lineHeight: 1.9, fontWeight: 500 }}>
+          Mindly مركز متخصص في التربية الخاصة والإعاقات الفكرية والحسية (توحد - صعوبات تعلم - تنمية مهارات - تخاطب - متلازمات الإعاقة العقلية - تعديل السلوك)، وبيسانِد الأهل بخطوات عملية وواضحة.
+        </p>
+      </section>
+
+      <section style={{ background: "#fff", padding: "70px 24px" }}>
+        <Reveal>
+          <div style={{ maxWidth: 760, margin: "0 auto" }}>
+            <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 24, color: C.primary, margin: "0 0 16px" }}>قصتنا</h2>
+            <p style={{ fontFamily: FONT, fontSize: 14.5, color: "#465051", lineHeight: 1.95 }}>
+              بدأت Mindly من احتياج حقيقي حسّيناه جنب الأهالي: رحلة العلاج والتربية الخاصة بتحتاج حد يمشي جنبك خطوة بخطوة، مش استشارة واحدة وخلاص. احتجنا مركز بيقدّم خطة واضحة، متابعة حقيقية، وأهل حاسين إنهم مش لوحدهم في الرحلة دي.
+            </p>
+            <p style={{ fontFamily: FONT, fontSize: 14.5, color: "#465051", lineHeight: 1.95, marginTop: 14 }}>
+              طفلك هو محور اهتمامنا في كل خطة نضعها، وحضرتك هو الشريك الأساسي اللي بينفّذ معانا كل يوم — عشان كده بنركّز على أدوات عملية بسيطة تقدروا تستخدموها في البيت، مش بس في الجلسة.
+            </p>
+          </div>
+        </Reveal>
+      </section>
+
+      <section style={{ background: C.clean, padding: "70px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 34 }}>
+              <Tag>لمين مايندلي؟</Tag>
+              <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 24, color: C.primary, margin: "14px 0 0" }}>لكل طفل من سنتين وحتى المراهقة</h2>
+              <p style={{ fontFamily: FONT, fontSize: 14, color: "#5b6a6b", maxWidth: 620, margin: "12px auto 0", lineHeight: 1.9 }}>
+                وللأهل اللي محتاجين خطة واضحة مش بس جلسات متفرقة، في الحالات دي:
+              </p>
+            </div>
+          </Reveal>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center" }}>
+            {CONDITIONS.map((c, i) => (
+              <Reveal key={i} delay={i * 45} y={10}>
+                <span style={{
+                  fontFamily: FONT, fontWeight: 700, fontSize: 13, color: C.primary,
+                  background: "#fff", border: `1px solid ${C.line}`, padding: "9px 16px", borderRadius: 20,
+                  display: "inline-block"
+                }}>{c}</span>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: "#fff", padding: "70px 24px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+          <Reveal>
+            <div style={{ textAlign: "center", marginBottom: 40 }}>
+              <Tag>إزاي بنفرق؟</Tag>
+              <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 24, color: C.primary, margin: "14px 0 0" }}>مش مجرد جلسات، ده منهج كامل</h2>
+            </div>
+          </Reveal>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(230px,1fr))", gap: 20 }}>
+            {DIFFERENCE.map((d, i) => (
+              <Reveal key={i} delay={i * 80}>
+                <div className="mindly-card" style={{ background: C.clean, border: `1px solid ${C.line}`, borderRadius: 12, padding: 24, height: "100%" }}>
+                  <div style={{ width: 40, height: 40, borderRadius: 9, background: C.primary, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 14 }}>
+                    <d.icon size={19} color={C.accent} />
+                  </div>
+                  <h3 style={{ fontFamily: FONT, fontWeight: 700, fontSize: 14.5, color: C.primary, margin: "0 0 6px" }}>{d.title}</h3>
+                  <p style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", lineHeight: 1.8, margin: 0 }}>{d.text}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ background: C.clean, padding: "70px 24px 80px" }}>
+        <Reveal>
+          <div style={{ maxWidth: 760, margin: "0 auto", textAlign: "center" }}>
+            <Tag>هدفنا</Tag>
+            <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 24, color: C.primary, margin: "14px 0 16px" }}>نوصل بكل طفل لأقصى إمكانياته</h2>
+            <p style={{ fontFamily: FONT, fontSize: 14.5, color: "#465051", lineHeight: 1.95 }}>
+              هدفنا إن كل طفل ياخد فرصته الكاملة في التعلّم والتواصل والاندماج، من خلال خطة واضحة وأهل واعيين وقادرين يكملوا الرحلة في البيت مش بس في الجلسة. مش بس بنقيس تقدّم الطفل، إحنا بنقيس ثقة الأهل إنهم عارفين يعملوا إيه في كل خطوة.
+            </p>
+          </div>
+        </Reveal>
+      </section>
+    </>
+  );
+}
+
+/* ============ Info page ============ */
+function Info({ setPage }) {
+  return (
+    <>
+      <section style={{
+        background: `radial-gradient(circle at 15% 20%, rgba(226,178,60,.14), transparent 45%), ${C.primary}`,
+        padding: "72px 24px 56px", textAlign: "center"
+      }}>
+        <Eyebrow />
+        <Tag>دليل الأهالي</Tag>
+        <h1 style={{ fontFamily: FONT, fontWeight: 800, fontSize: "clamp(26px,4vw,36px)", color: "#fff", margin: "18px 0 0" }}>
+          معلومات هتفيدك
+        </h1>
+        <p style={{ fontFamily: FONT, color: C.support, fontSize: 15, maxWidth: 560, margin: "14px auto 0", lineHeight: 1.9, fontWeight: 500 }}>
+          معلومات مبسّطة وموثوقة عن أهم الحالات اللي ممكن تواجهك كأهل، عشان تفهم وتاخد قرارك وانت مطمّن.
+        </p>
+      </section>
+
+      <section style={{ background: C.clean, padding: "28px 24px 0" }}>
+        <Reveal y={12}>
+          <div style={{
+            maxWidth: 1120, margin: "0 auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12,
+            padding: "16px 20px", display: "flex", alignItems: "flex-start", gap: 12
+          }}>
+            <InfoIcon size={18} color={C.secondary} style={{ flexShrink: 0, marginTop: 2 }} />
+            <p style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", lineHeight: 1.9, margin: 0 }}>
+              المحتوى في الصفحة دي تثقيفي وعام، هدفه يساعدك تفهم علامات النمو المختلفة بشكل مبسّط، وهو مش بديل عن تقييم أو تشخيص من متخصص. لو لاحظت أي علامة من اللي هتقرأها عند طفلك، الخطوة الصح دايمًا إنك تتواصل مع متخصص يقيّم حالته تحديدًا.
+            </p>
+          </div>
+        </Reveal>
+      </section>
+
+      <section style={{ background: C.clean, padding: "36px 24px 90px" }}>
+        <div style={{ maxWidth: 1120, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 18, alignItems: "start" }}>
+          {INFO_TOPICS.map((t, i) => (
+            <Reveal key={i} delay={(i % 3) * 90}>
+              <InfoCard topic={t} setPage={setPage} />
+            </Reveal>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* ============ Booking page ============ */
+function Booking({ form, setForm }) {
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const set = (k) => (e) => { setForm({ ...form, [k]: e.target.value }); setSubmitted(false); };
+
+  const steps = [
+    { icon: FileText, title: "عبّي بياناتك", text: "خطوة بسيطة تاخد أقل من دقيقة." },
+    { icon: MessageCircle, title: "تواصل مباشر", text: "هيوصلك رسالة واتساب فيها بياناتك جاهزة للإرسال." },
+    { icon: CalendarCheck, title: "تحديد الموعد", text: "هنرجعلك بأقرب ميعاد استشارة متاح." },
+  ];
+
+  const sendWhatsapp = () => {
+    if (!form.name || !form.phone || !form.age || !form.type || !form.problem) {
+      setError("من فضلك عبّي كل الحقول المطلوبة قبل الإرسال.");
+      setSubmitted(false);
+      return;
+    }
+    setError("");
+    const msg =
+      `أهلاً Mindly، عايز أحجز استشارة:\n` +
+      `الاسم: ${form.name}\n` +
+      `رقم الهاتف: ${form.phone}\n` +
+      `عمر الطفل: ${form.age}\n` +
+      `نوع الاستشارة: ${form.type}\n` +
+      `المشكلة اللي بتواجهنا: ${form.problem}\n` +
+      `ملاحظات: ${form.notes || "-"}`;
+    window.open(waLink(msg), "_blank");
+    setSubmitted(true);
+  };
+
+  const inputStyle = {
+    width: "100%", fontFamily: FONT, fontSize: 14, padding: "12px 14px",
+    borderRadius: 8, border: `1px solid ${C.line}`, outline: "none", background: "#fff", color: C.text,
+    transition: `border-color .25s ${EASE}, box-shadow .25s ${EASE}`
+  };
+  const labelStyle = { fontFamily: FONT, fontWeight: 700, fontSize: 13, color: C.primary, marginBottom: 6, display: "block" };
+  const requiredMark = <span style={{ color: "#c0392b" }}> *</span>;
+
+  return (
+    <>
+      <section style={{
+        background: `radial-gradient(circle at 15% 20%, rgba(226,178,60,.14), transparent 45%), ${C.primary}`,
+        padding: "72px 24px 56px", textAlign: "center"
+      }}>
+        <Eyebrow />
+        <Tag>ابدأ رحلة التقدم</Tag>
+        <h1 style={{ fontFamily: FONT, fontWeight: 800, fontSize: "clamp(26px,4vw,36px)", color: "#fff", margin: "18px 0 0" }}>
+          احجز استشارتك الأولى
+        </h1>
+        <p style={{ fontFamily: FONT, color: C.support, fontSize: 15, maxWidth: 520, margin: "14px auto 0", lineHeight: 1.9, fontWeight: 500 }}>
+          خطوة صغيرة النهارده ممكن تفرق كتير في رحلة طفلك. عبّي البيانات وهنتواصل معاك بسرعة.
+        </p>
+      </section>
+
+      <section style={{ background: C.clean, padding: "56px 24px 30px" }}>
+        <div style={{ maxWidth: 900, margin: "0 auto", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 18 }}>
+          {steps.map((s, i) => (
+            <Reveal key={i} delay={i * 90}>
+              <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 12, padding: 22, textAlign: "center", height: "100%" }}>
+                <div style={{ width: 42, height: 42, borderRadius: "50%", background: C.support, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 12px" }}>
+                  <s.icon size={19} color={C.primary} />
+                </div>
+                <div style={{ fontFamily: FONT, fontWeight: 700, fontSize: 14, color: C.primary, marginBottom: 4 }}>{s.title}</div>
+                <div style={{ fontFamily: FONT, fontSize: 12, color: "#5b6a6b" }}>{s.text}</div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      <section style={{ background: C.clean, padding: "20px 24px 90px" }}>
+        <Reveal>
+          <div style={{ maxWidth: 560, margin: "0 auto", background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 32 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <div>
+                <label style={labelStyle}><User size={13} style={{ display: "inline", marginLeft: 5 }} />الاسم{requiredMark}</label>
+                <input style={inputStyle} value={form.name} onChange={set("name")} placeholder="اسمك بالكامل" />
+              </div>
+              <div>
+                <label style={labelStyle}><Phone size={13} style={{ display: "inline", marginLeft: 5 }} />رقم الهاتف{requiredMark}</label>
+                <input style={inputStyle} value={form.phone} onChange={set("phone")} placeholder="01xxxxxxxxx" />
+              </div>
+              <div>
+                <label style={labelStyle}><Baby size={13} style={{ display: "inline", marginLeft: 5 }} />عمر الطفل{requiredMark}</label>
+                <input style={inputStyle} value={form.age} onChange={set("age")} placeholder="مثال: ٤ سنوات" />
+              </div>
+
+              <div>
+                <label style={labelStyle}>نوع الاستشارة{requiredMark}</label>
+                <div style={{ display: "flex", gap: 12 }}>
+                  {[
+                    { id: "أونلاين", icon: Video },
+                    { id: "في المركز", icon: MapPin },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => { setForm({ ...form, type: opt.id }); setSubmitted(false); }}
+                      style={{
+                        flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
+                        fontFamily: FONT, fontWeight: 700, fontSize: 13.5, padding: "12px 10px", borderRadius: 8,
+                        border: form.type === opt.id ? `1.5px solid ${C.primary}` : `1px solid ${C.line}`,
+                        background: form.type === opt.id ? C.support : "#fff",
+                        color: C.primary, cursor: "pointer",
+                        transition: `border-color .25s ${EASE}, background .25s ${EASE}`
+                      }}
+                    >
+                      <opt.icon size={15} /> {opt.id}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label style={labelStyle}>المشكلة اللي بتواجه حضرتك{requiredMark}</label>
+                <textarea style={{ ...inputStyle, minHeight: 90, resize: "vertical" }} value={form.problem} onChange={set("problem")} placeholder="احكيلنا باختصار عن التحدي اللي طفلك بيواجهه" />
+              </div>
+
+              <div>
+                <label style={labelStyle}>ملاحظات (اختياري)</label>
+                <textarea style={{ ...inputStyle, minHeight: 70, resize: "vertical" }} value={form.notes} onChange={set("notes")} placeholder="أي تفاصيل تانية حابب تشاركها معانا" />
+              </div>
+
+              <div style={{
+                maxHeight: error ? 60 : 0, opacity: error ? 1 : 0, overflow: "hidden",
+                transition: `max-height .35s ${EASE}, opacity .3s ${EASE}`
+              }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#fdecea", border: "1px solid #f3c2bc", borderRadius: 8, padding: "10px 12px" }}>
+                  <AlertCircle size={16} color="#c0392b" />
+                  <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#c0392b" }}>{error}</span>
+                </div>
+              </div>
+
+              <div style={{
+                maxHeight: submitted ? 80 : 0, opacity: submitted ? 1 : 0, overflow: "hidden",
+                transition: `max-height .4s ${EASE}, opacity .35s ${EASE}`
+              }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#e8f7ee", border: "1px solid #b7e4c7", borderRadius: 8, padding: "10px 12px" }}>
+                  <CheckCircle2 size={16} color="#1e7e42" />
+                  <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#1e7e42" }}>تم تجهيز طلب الحجز بنجاح! كمّل الإرسال من واتساب وهنتواصل معاك في أقرب وقت.</span>
+                </div>
+              </div>
+
+              <button onClick={sendWhatsapp} className="mindly-btn" style={{
+                background: "#25D366", color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 14.5,
+                padding: "13px 20px", borderRadius: 9, border: "none", cursor: "pointer",
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 8
+              }}>
+                <MessageCircle size={17} /> أرسل الطلب عبر واتساب
+              </button>
+              <p style={{ fontFamily: FONT, fontSize: 11.5, color: "#8a9494", textAlign: "center", margin: 0 }}>
+                هيتم فتح واتساب برسالة جاهزة ببياناتك — تقدر تراجعها قبل الإرسال.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+      </section>
+    </>
+  );
+}
+
+/* ============ Quick self-assessment quiz ============ */
+const QUIZ_QUESTIONS = [
+  {
+    q: "طفلك بيستجيب لما تنادي عليه بالاسم؟",
+    explanation: "يعني بيلتفت أو بيوقف اللي بيعمله لما يسمع اسمه، مش لازم يجاوب بالكلام.",
+    example: "تنادي عليه وهو بيلعب، تلاقيه بيبص ناحيتك أو بيوقف اللعب لحظة.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيعمل تواصل بالعين وهو بيتكلم أو يلعب معاك؟",
+    explanation: "يعني بيبص في عينك بشكل طبيعي أثناء التفاعل، مش لازم يكون تواصل طويل أو ثابت.",
+    example: "وهو بياخد لعبة منك، بيبص في وشك لحظة قبل ما ياخدها.",
+    reassuring: "yes",
+  },
+  {
+    q: "عند طفلك كلمات أو جمل تتناسب مع عمره؟",
+    explanation: "مؤشرات عامة حسب العمر: في سنتين المفروض يكوّن جملة من كلمتين، في ٣ سنين جملة من ٣ كلمات تقريبًا، وفي ٤ سنين بيقدر يكوّن جملة مفهومة وواضحة.",
+    example: "طفل عنده سنتين بيقول «عايز مياه»، أو طفل عنده ٤ سنين بيحكي جملة زي «رحت الجنينة النهارده» — ده في المسار الطبيعي لعمره.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيلعب أو يتفاعل مع أطفال في سنه؟",
+    explanation: "من عمر السنتين بيبدأ يهتم باللعب جنب أطفال تانيين، ومن ٣-٤ سنين بيقدر يشارك في لعب جماعي بقواعد بسيطة.",
+    example: "طفل عنده ٣ سنين بيتبادل الأدوار في لعبة بسيطة، أو بيلعب «استغماية» مع طفل تاني.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بينفذ تعليمات بسيطة من غير ما تكرر عليه كتير؟",
+    explanation: "من سنتين بيقدر ينفذ تعليمة من خطوة واحدة، ومن ٣ سنين بيقدر يفهم تعليمة من خطوتين مع بعض.",
+    example: "طفل عنده ٣ سنين تقوله «هات الكوباية وحطها على الترابيزة» فينفذها بالترتيب من غير ما تكرر عليه.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيكرر حركات معينة بشكل ملحوظ؟",
+    explanation: "زي هزّ الجسم، أو خفقان اليدين، أو ترتيب حاجات بشكل ثابت ومتكرر باستمرار.",
+    example: "بيرصّ لعبه في خط واحد كل مرة، وبيتضايق بشدة لو حد غيّر ترتيبها.",
+    reassuring: "no",
+  },
+  {
+    q: "طفلك بيستخدم الإشارة عشان يطلب حاجة؟",
+    explanation: "من عمر ١٢-١٨ شهر المفروض الطفل يبدأ يستخدم الإشارة عشان يطلب حاجة، بدل ما ينهار أو يعيط على طول.",
+    example: "طفل عنده سنة ونص بيشاور على اللعبة اللي مش قادر يوصلها بدل ما يجري يجيبها بنفسه.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيشارك اهتمامه بحاجة معينة معاك؟",
+    explanation: "من عمر ١٢-١٥ شهر بيبدأ الطفل يشارك اهتمامه بحاجة عن طريق الإشارة، مش بس عشان يطلبها لنفسه (الانتباه المشترك).",
+    example: "طفل عنده سنة بيشاور على طيارة في السما، وبيبص لك عشان يتأكد إنك شايفها معاه.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيقدر يجلس هادي فترة تتناسب مع سنه؟",
+    explanation: "في سنتين المتوقع يركز في نشاط حوالي ٥-١٠ دقايق، وفي ٤-٥ سنين ممكن يوصل لـ ١٥-٢٠ دقيقة.",
+    example: "طفل عنده ٤ سنين بيكمل تركيب بازل بسيط أو رسمة لمدة ربع ساعة تقريبًا.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيتضايق بشكل واضح من أصوات أو ملابس أو ملمس معين؟",
+    explanation: "يعني رد فعله بيكون أقوى بكتير من المتوقع تجاه مؤثر حسي عادي.",
+    example: "بيغطي ودانه من صوت السشوار، أو بيرفض يلبس أي حاجة من قماش معين.",
+    reassuring: "no",
+  },
+  {
+    q: "طفلك بيقدر يعبّر عن احتياجاته من غير ما ينهار بسهولة؟",
+    explanation: "يعني عنده وسيلة (بالكلام أو الإشارة) يوصّل بيها اللي عايزه.",
+    example: "بيقول «عايز» أو يشاور، بدل ما يعيط فورًا لو مش قادر يوصل حاجة.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيقدر يتأقلم مع تغيير بسيط في الروتين؟",
+    explanation: "يعني مش بينهار تمامًا لو حصل تغيير صغير وغير متوقع في يومه.",
+    example: "لو اتغير طريق الرجوع من المدرسة، بيقدر يتقبل الموقف بعد شوية.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك بيقلّد تعبيرات الوجه أو حركات بسيطة للكبار؟",
+    explanation: "التقليد من أول أدوات التعلم اللي بيطورها الطفل في سنينه الأولى.",
+    example: "لو ضحكت أو لوّحت بإيدك، بيحاول يعمل نفس الحركة وراك.",
+    reassuring: "yes",
+  },
+  {
+    q: "طفلك عنده تأخر واضح في مهارة معينة (زي المشي أو الكلام) مقارنة بأقرانه؟",
+    explanation: "يعني في فرق ملحوظ بين مستوى طفلك ومستوى أطفال في نفس سنه بالظبط.",
+    example: "أطفال تانيين في سنه بيمشوا لوحدهم، وهو لسه محتاج مسكة يدك.",
+    reassuring: "no",
+  },
+  {
+    q: "طفلك بيهتم ويلاحظ اللي حواليه بشكل عام؟",
+    explanation: "يعني فضولي تجاه البيئة والناس اللي حواليه، مش منغلق على نفسه طول الوقت.",
+    example: "لما تدخلوا مكان جديد، بيبص حواليه ويحب يستكشف اللي موجود.",
+    reassuring: "yes",
+  },
+];
+
+function Quiz({ setPage }) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const total = QUIZ_QUESTIONS.length;
+  const finished = step >= total;
+
+  const answer = (val) => {
+    setAnswers([...answers, val]);
+    setStep(step + 1);
+  };
+  const restart = () => { setStep(0); setAnswers([]); };
+
+  const flags = answers.filter((a, i) => a !== QUIZ_QUESTIONS[i].reassuring).length;
+  let resultTitle, resultText;
+  if (flags <= 1) {
+    resultTitle = "إجاباتك مطمّنة بشكل عام";
+    resultText = "الأسئلة دي مش تقييم كامل، لكن إجاباتك مبدئيًا في المسار المتوقع لعمر طفلك. لو حسّيت في أي وقت بأي تغيير أو قلق، إحنا موجودين.";
+  } else if (flags <= 3) {
+    resultTitle = "فيه كام نقطة تستاهل متابعة";
+    resultText = "مش بالضرورة حاجة تقلق، لكن استشارة قصيرة ممكن تطمّنك وتوضحلك الصورة أكتر من متخصص.";
+  } else {
+    resultTitle = "في علامات واضحة تستاهل وقفة";
+    resultText = "ده مش حكم نهائي ولا تشخيص؛ التقييم المتخصص هو اللي بيحدد الصورة الحقيقية. الخطوة الصح دلوقتي إنك تحجز استشارة بسيطة تطمّنك.";
+  }
+
+  const btnStyle = {
+    flex: 1, fontFamily: FONT, fontWeight: 800, fontSize: 14.5, padding: "14px 10px",
+    borderRadius: 10, border: `1.5px solid ${C.line}`, background: "#fff", color: C.primary, cursor: "pointer"
+  };
+
+  return (
+    <>
+      <section style={{
+        background: `radial-gradient(circle at 15% 20%, rgba(226,178,60,.14), transparent 45%), ${C.primary}`,
+        padding: "72px 24px 56px", textAlign: "center"
+      }}>
+        <Eyebrow />
+        <Tag>تقييم ذاتي سريع</Tag>
+        <h1 style={{ fontFamily: FONT, fontWeight: 800, fontSize: "clamp(26px,4vw,36px)", color: "#fff", margin: "18px 0 0" }}>
+          طفلك محتاج تقييم؟
+        </h1>
+        <p style={{ fontFamily: FONT, color: C.support, fontSize: 15, maxWidth: 520, margin: "14px auto 0", lineHeight: 1.9, fontWeight: 500 }}>
+          {total} أسئلة بسيطة، أقل من دقيقتين، عشان تاخد فكرة أولية — ومش بديل عن تقييم متخصص.
+        </p>
+      </section>
+
+      <section style={{ background: C.clean, padding: "50px 24px 90px" }}>
+        <div style={{ maxWidth: 600, margin: "0 auto" }}>
+          {!finished ? (
+            <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 32 }}>
+              <div style={{ display: "flex", gap: 6, marginBottom: 24 }}>
+                {QUIZ_QUESTIONS.map((_, i) => (
+                  <div key={i} style={{
+                    flex: 1, height: 4, borderRadius: 2,
+                    background: i < step ? C.accent : i === step ? C.secondary : C.line,
+                    transition: `background .35s ${EASE}`
+                  }} />
+                ))}
+              </div>
+              <div style={{ fontFamily: FONT, fontSize: 12, color: C.secondary, fontWeight: 700, marginBottom: 10 }}>
+                سؤال {step + 1} من {total}
+              </div>
+              <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 18.5, color: C.primary, lineHeight: 1.7, margin: "0 0 18px" }}>
+                {QUIZ_QUESTIONS[step].q}
+              </h2>
+              <div style={{ background: C.clean, border: `1px solid ${C.line}`, borderRadius: 10, padding: "14px 16px", marginBottom: 26, display: "flex", flexDirection: "column", gap: 10 }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                  <InfoIcon size={14} color={C.secondary} style={{ marginTop: 2, flexShrink: 0 }} />
+                  <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", lineHeight: 1.85 }}>{QUIZ_QUESTIONS[step].explanation}</span>
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                  <Sparkles size={14} color={C.accent} style={{ marginTop: 2, flexShrink: 0 }} />
+                  <span style={{ fontFamily: FONT, fontSize: 12.5, color: "#5b6a6b", lineHeight: 1.85 }}>
+                    <b style={{ color: C.primary }}>مثال: </b>{QUIZ_QUESTIONS[step].example}
+                  </span>
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 12 }}>
+                <button onClick={() => answer("yes")} className="mindly-btn" style={btnStyle}>أيوه</button>
+                <button onClick={() => answer("no")} className="mindly-btn" style={btnStyle}>لأ</button>
+              </div>
+            </div>
+          ) : (
+            <Reveal>
+              <div style={{ background: "#fff", border: `1px solid ${C.line}`, borderRadius: 16, padding: 32, textAlign: "center" }}>
+                <div style={{ width: 56, height: 56, borderRadius: "50%", background: C.support, display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 18px" }}>
+                  <ClipboardList size={26} color={C.primary} />
+                </div>
+                <h2 style={{ fontFamily: FONT, fontWeight: 800, fontSize: 19, color: C.primary, margin: "0 0 12px" }}>{resultTitle}</h2>
+                <p style={{ fontFamily: FONT, fontSize: 13.5, color: "#5b6a6b", lineHeight: 1.9, margin: "0 auto", maxWidth: 440 }}>{resultText}</p>
+                <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap", marginTop: 26 }}>
+                  <button onClick={() => setPage("booking")} className="mindly-btn" style={{
+                    background: C.primary, color: "#fff", fontFamily: FONT, fontWeight: 800, fontSize: 13.5,
+                    padding: "12px 24px", borderRadius: 8, border: "none", cursor: "pointer"
+                  }}>احجز استشارة</button>
+                  <button onClick={restart} className="mindly-btn" style={{
+                    background: "transparent", color: C.primary, fontFamily: FONT, fontWeight: 700, fontSize: 13.5,
+                    padding: "12px 24px", borderRadius: 8, border: `1px solid ${C.line}`, cursor: "pointer"
+                  }}>أعد الاختبار</button>
+                </div>
+              </div>
+            </Reveal>
+          )}
+          <p style={{ fontFamily: FONT, fontSize: 11.5, color: "#8a9494", textAlign: "center", marginTop: 18, lineHeight: 1.8 }}>
+            ده اختبار توعوي عام مش تشخيص طبي ولا تقييم متخصص، والغرض منه يساعدك تاخد فكرة أولية بس.
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/* ============ App ============ */
+export default function MindlyWebsite() {
+  const [page, setPage] = useState("home");
+  const [pendingPage, setPendingPage] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  // Booking form lives here, not inside <Booking>, so the data the visitor
+  // typed survives navigating away to another page and back. It's kept in
+  // memory for the current visit only — there's no browser storage in this
+  // preview environment, so a full page refresh still clears it.
+  const [bookingForm, setBookingForm] = useState({ name: "", phone: "", age: "", type: "", problem: "", notes: "" });
+
+  // smooth-scroll to top whenever the page changes, instead of an abrupt jump
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page]);
+
+  // brief skeleton screen between pages, matching the shape of the
+  // destination page, so a switch never shows a blank flash
+  const handleSetPage = (target) => {
+    if (target === page || loading) return;
+    setPendingPage(target);
+    setLoading(true);
+    setTimeout(() => {
+      setPage(target);
+      setLoading(false);
+    }, 420);
+  };
+
+  return (
+    <div dir="rtl" style={{ fontFamily: FONT, background: C.clean, minHeight: "100vh" }}>
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;500;600;700;800;900&display=swap');
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; }
+        button:focus-visible, a:focus-visible, input:focus, textarea:focus { outline: 2px solid ${C.accent}; outline-offset: 2px; }
+
+        .mindly-btn { transition: transform .3s ${EASE}, box-shadow .3s ${EASE}, opacity .3s ${EASE}; }
+        .mindly-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(13,59,62,.16); }
+        .mindly-btn:active { transform: translateY(0); }
+
+        .mindly-card { transition: transform .35s ${EASE}, box-shadow .35s ${EASE}, border-color .35s ${EASE}; }
+        .mindly-card:hover { transform: translateY(-4px); box-shadow: 0 14px 28px rgba(13,59,62,.1); border-color: ${C.secondary}; }
+
+        .mindly-icon { transition: transform .3s ${EASE}, background .3s ${EASE}; }
+        .mindly-icon:hover { transform: translateY(-2px); background: rgba(255,255,255,.06); }
+
+        .mindly-float { transition: transform .35s ${EASE}, box-shadow .35s ${EASE}; }
+        .mindly-float:hover { transform: scale(1.08); box-shadow: 0 12px 28px rgba(0,0,0,.3); }
+
+        .mindly-skeleton {
+          background: linear-gradient(90deg, ${C.line} 25%, #eef2f1 37%, ${C.line} 63%);
+          background-size: 400% 100%;
+          animation: mindly-shimmer 1.4s ease infinite;
+        }
+        @keyframes mindly-shimmer {
+          0% { background-position: 100% 50%; }
+          100% { background-position: 0 50%; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          html { scroll-behavior: auto; }
+          * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+        }
+      `}</style>
+
+      <ScrollProgress />
+      <Nav page={page} setPage={handleSetPage} />
+
+      {loading ? (
+        <PageSkeleton variant={pendingPage === "booking" ? "booking" : "default"} />
+      ) : (
+        <>
+          {page === "home" && <Home setPage={handleSetPage} />}
+          {page === "about" && <About />}
+          {page === "info" && <Info setPage={handleSetPage} />}
+          {page === "quiz" && <Quiz setPage={handleSetPage} />}
+          {page === "booking" && <Booking form={bookingForm} setForm={setBookingForm} />}
+        </>
+      )}
+
+      <Footer setPage={handleSetPage} />
+      <WhatsAppFloat setPage={handleSetPage} />
+      <BackToTop />
+    </div>
+  );
+}
+
+const rootElement = document.getElementById("root");
+createRoot(rootElement).render(<MindlyWebsite />);
+
+  </script>
+</body>
+</html>
